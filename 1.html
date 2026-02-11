@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test</title>
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  padding: 30px;
+}
+h2 { color:#fff; text-align:center; margin-bottom:30px; }
+
+.question{
+  background:#fff; padding:20px; margin-bottom:20px; border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+.question p{ font-weight:600; margin-bottom:10px; }
+
+label{
+  display:block; padding:8px 12px; margin:6px 0; border-radius:8px;
+  cursor:pointer; transition:background 0.2s;
+}
+label:hover{ background:#f0f3ff; }
+input[type="radio"]{ margin-right:8px; }
+
+button{
+  display:block; margin:30px auto; padding:12px 30px; font-size:16px;
+  border:none; border-radius:8px; background:#4c51bf; color:#fff; font-weight:bold;
+}
+button:hover{ background:#3730a3; }
+
+.correct{ background:#d4edda !important; color:#155724; font-weight:bold; }
+.wrong{ background:#f8d7da !important; color:#721c24; font-weight:bold; }
+
+.result{ text-align:center; font-size:20px; margin-top:20px; color:#fff; font-weight:bold; }
+
+@media (max-width: 600px){
+  body{ padding:14px; }
+  h2{ font-size:22px; margin-bottom:16px; }
+  .question{ padding:14px; border-radius:10px; }
+  .question p{ font-size:16px; line-height:1.35; }
+  label{ padding:10px 12px; font-size:15px; }
+  button{ width:100%; padding:14px 16px; font-size:16px; }
+  .result{ font-size:18px; }
+}
+</style>
+</head>
+<body>
+
+<h2>Test</h2>
+<form id="quiz"></form>
+<button type="button" onclick="checkAnswers()">Yoxla</button>
+<div class="result" id="result"></div>
+
+<script>
+const questionsRaw = `
+1.Qiymət nədir?
+A Əmtəə dəyərinin pulla ifadəsi ++
+B İztimaii zəruri əmək
+C İqtisadi münasibətlərin ququlması
+D İqtisadi mexanizm
+E Ölçü meyyarı
+
+2.Qiymət qoyma nədir?
+A istehsal bazarında məhsulun keyfiyyəti
+B Tədavülə buraxılan əmtəələrə qiymətlərin müəyyən edilməsi ++
+C Əhalinin sosial müdafiəsi
+D Dövlətin iqtisadi mənafei
+E İstehsalçılar və istehlakçıların əlverişli prinsipi
+
+3.Qiymətin əmələ gəlməsi anlayışı nədir?
+A Əmtəələrin qiymətləndirilməsi ++
+B Maksimum mənfəət əldə etmək
+C Satış bazarının zəbt edilməsi
+D Xərclərin azaldılması
+E Rəqiblərin sıxışdırılması
+
+4.Qiymətlərin dinamikası hansı amil altında formalaşır?
+A Strateji və taktiki amil ++
+B Prespektivli fəaliyyət amili
+C Dəyişkən amil
+D Əməyin təşkilinin metodikası amili
+E Bazarda böyük inamı olan amil
+
+5.Qiymətin əsas funksiyaları hansılardır?
+A Ödəməli
+B Təyinatlı
+C Stimulaşdırıcı,bölüşdürücü ++
+D İctimai əmək xərclərinin uçotu
+E Tədavül xərclərinin kəmiyyəti
+
+6.Qiymət sistemini təşkil edən qiymət növləri hansılardır?
+A Franko növlərinə görə ++
+B Bazar növlərinə görə
+C Yük və sərnişin növlərinə görə
+D Əhaliyə pullu xidmətə görə
+E Kənd təsərrüfatı qiymətlərinə görə
+
+7.Xidmət etdiyi iqtisadi dövrüyyənin xarakterinə görə qiymətlərin növləri?
+A Pərakəndə satış,sənaye,tikinti ++
+B Fəaliyyət müddətinə görə
+C Ərazi əlamətlərinə görə
+D Təsbit olunması qaydalarına görə
+E Franko növlərinə görə
+
+8.Sənaye məhsullarının topdansatış qiymətləri hansılardır?
+A Müəssisənin və sənayenin topdansatış qiymətləri ++
+B Bazar qiymətləri ilə toptansatış qiymətləri
+C Sabit qiymətlər
+D Sürüşkən qiymətlər
+E Təsbit edilən qiymətlər
+
+9.Müəssisənin topdansatış qiymətinin tərkibi?
+A Məhsul istehsalı
+B Xərclər,əlavə dəyər vergisi,mənfəət ++
+C İstehsal və reallaşdırma xərcləri
+D Topdansatış ticarət xərscləri
+E Satış müəssisənin xərcləri
+
+10.Qiymətlərin frankolaşdırılması nədir?
+A Malın satışı
+B Malların hesablanması
+C İstehsalçılardan istehlakçılara çatdırılması ++
+D Satılan məhsulun bazara daxil edilməsi
+E Ticarət əlavələrinin güzəştləri
+
+11.Fəaliyyət müddətinə görə qiymətlərin növləri hansılardır?
+A Dövlət tərəfindən təyin olunanlar
+B Tərəflərin razılığı ilə müəyyən edilənlər
+C Tələb və təklif nisbətləri arasında
+D Beynəlxalq sövdələşmələr
+E Sabit,cari,sürüşkən,mərhələli ++
+
+12.Müəyyən edilməsi qaydalarına görə qiymətlərin növləri?
+A Sürüşkən qiymətlər
+B Təsbit edilən,müqavilə,sərbəst,tənzimlənən ++
+C Əvvəlcədən müəyyən edilən
+D Müəyyən vaxt dövründə fəaliyyət göstərən
+E Məhsul göndərişin həyata keçirildiyi qiymətlər
+
+13.Dünya bazarında xarici ticarət fəaliyyətini tənzimləyən qiymətlər?
+A Dövlətin ticarət müqavilələri əsasında
+B Kontrakt,birbaşa,topdansatış ++
+C Ölkələr arası qiymətlər
+D İdxal-ixrac qiymətləri
+E Real kontraktların qiymətləri
+
+14.Qiymətlərin dövlət tənzimlənməsi hansılardır?
+A İstehsal xərclərinə nəzarət etmək
+B Dövlətin inhisar tənzimlənməsi
+C Qanunvericilik,inzibati və məhkəmə xarakterli ++
+D Qiymətlərin dondurulması xarakterinə
+E Kortəbii bazar mexanizmi
+
+15.Kreditin əsas mənbəələri hansılardır?
+A Dövrüyyə kapitalının və əhalinin gəlirləri,yığımları ++
+B İstehsal olunan əmtəələrinin satışı
+C Vəsaitlərinin cəlb edilməsi
+D Geniş təkrar istehsal prosesi
+E Müxtəlif məqsədli fondların hərəkəti
+
+16.Müasir dövrdə kreditin formaları hansılardır?
+A Pul dövriyyəsinin kreditləşməsi,faizdən gəlirlər
+B Borc krediti
+C Dövlət,kommersiya,ipoteka,kənd təsər.,beynəlxalq ++
+D Dotasiyyalar
+E Nağd pullar
+
+17.Kommersiya krediti nədir?
+A Pul formasına verilən kredit
+B Əmtəələr formasında verilən kredit ++
+C İstehlak mallarına verilən kredit
+D Köçürmə yolu ilə verilən kredit
+E Qiymətli kağızların krediti
+
+18.Kənd təsərrüfatı krediti hansı sahələrə verilir?
+A Sənaye və tikintiyə
+B Kənd təsərrüfatı ++
+C İpoteka
+D Nəqliyyat
+E Rabitə
+
+19.Bank sistemi nədir?
+A Kommersiya fəaliyyəti
+B Pul-kredit xidmətlərinin tənzimlənməsi,kreditlərin verilməsi
+C Qısa müddətli kreditlərin verilməsi
+D Uzun müddətli kreditlərin verilməsi
+E Qiymətli kağızların buraxılması, pul vəsaitlərinin toplanması ++
+
+20.Bank sisteminin əsas qrupları hansılardır?
+A Kooperativ banklar
+B Səhmdar banklar
+C Dövlət bankları,səhmdar banklar
+D Mərkəzi bank,kommersiya bankları ++
+E Sənaye bankları
+
+21.İxtisaslaşmış maliyyə-kredit institutları hansılardır?
+A Uzun müddətli kapital qoyuluşları
+B Qısa müddətli kapital qoyuluşları
+C Xüsusi vəsaitlərin cəlb edilməsi
+D Maliyyə-kredit idarələri,kommersiya bankları
+E İnvestisiya,əmanət,təqaüd,sığorta,inovasiya ++
+
+22.Qısa müddətli kreditlər hansı məqsədə verilir?
+A Bina tikilməsi üçün
+B Əsaslı vəsait qoyuluşu üçün
+C Müvəqqəti dövrüyyə vəsaitlərinə ++
+D Nəqliyyat,rabitə üçün
+E Kənd təsərrüfatı üçün
+
+23.Pul öz mahiyyətini necə təzahür edir?
+A Dəyər ölçüsü ilə
+B Pulun funksiyaları ilə ++
+C Tələb-təklif ilə
+D Bazar tarazlığı ilə
+E İnhisarçılıq ilə
+
+24.İqtisadi nəzəriyyənin öyrənmə obyekti?
+A Mikroiqtisadiyyat
+B Makroiqtisadiyyat
+C Mecoiqtisadiyyat
+D Meqoiqtisadiyyat
+E İqtisadiyyat ++
+
+25.Bazar infrostrukturunun ən vacib tərkib hissələri?
+A Əmtəə,fond,kopital
+B Əmtəə,valyuta
+C Aksion,birja
+D Əmtəə,valyuta,əmək,lizinq,banklar ++
+E Yarmarka,əmtəə,fond,valyuta
+
+26.Qiymətli kağızların alqı-satqısı harada həyata keçirilir?
+A Əmək birjası
+B Valyuta birjası ++
+C Fond birjası
+D Əmtəə birjası
+E Sair birjalar
+
+27.Dolayı vergilərə hansı vergilər aid edilir?
+A ƏDV,aksiz vergilər ++
+B Mənfəət vergisi,gəlir vergisi
+C Gəlir vergisi
+D Yol vergisi
+E Yerli vergilər
+
+28.Kommersiya banklarına nəzarəti kim həyata keçirir?
+A Mərkəzi bank ++
+B Vergilər nazirliyi
+C Maliyyə nazirliyi
+D Milli məclis
+E Dövlət komitəsi
+
+29.Uzun müddətli kreditlər neçə ilə verilir?
+A 3 ilə
+B 5 ilə
+C 1 ilə
+D 5 ildən az
+E 5 ildən çox ++
+
+30.Pulun neçə funksiyası var?
+A Pulun 6 funksiyası
+B Pulun 5 funksiyası ++
+C Pulun 3 funksiyası
+D Pulun 4 funksiyası
+E Pulun 2 funksiyası
+
+31.Mərkəzi bank hansı vergi növünü ödəyir?
+A Gəlir vergisi
+B Mənfəət vergisi
+C Aksizlər
+D Əlavə dəyər vergisi
+E Vergi ödəmir ++
+
+32.Hansı şərtlə kredit verilmir?
+A Qaytarılma şərti ilə
+B Ödənilmə şərti ilə
+C Bölüşdürmə şərti ilə ++
+D Faiz ödəmə şərti ilə
+E Müddətli şərti ilə
+
+33.Dövlətin həyata keçirdiyi əsas siyasət hansıdır?
+A Fizikal siyasət ++
+B İnvestisiya
+C Tələb və yığım
+D Birbaşa,inzibati tənzimləmə
+E İqtisadi artım
+
+34.Qərbi Avropa ölkələrində qiymətlərin əmələ gəlməsinə təsir edən metodlar neçənci əsrdən tərtib edilir?
+A xıx-əsrdən
+B xxı-əsrdən
+C xvıı-əsrdən
+D xvııı-əsrdən
+E xx-əsrdən ++
+
+35.A.Smit Vergitutma nəzəriyyəsini necə qiymətləndirmişdir?
+A Soyğunçuluğun icazə verilmiş forması
+B Vergi höküməti yedizdirən ana döşüdür
+C Vergilər onları ödəyənlər üçündür,pul əlaməti deyil azdlıq əlamətidir ++
+D Əmlakın icarəyə verilməsidir ,vergitutma nəzəriyyəsinin əsasıdır
+E Vergidən yayınmaq olmaz
+
+36.Amerika iqtisadçısı Bencamen Frankinin vergi haqqında kəlamı hansıdır?
+A Həyatda iki şey labüddür ölüm və vergilər ++
+B Vergi dövlətin mənafeini müdafiə edir
+C Vergilər məcburi xarakter daşıyır
+D Vergilər öhtəlik əsasında tərtib olunur
+E Vergi tədiyyəsi konkret ödəyiciyə qaytarılmalıdır
+
+37.Dövlət tərəfindən vergilərin ödənilməsi öhdəliyi nədir?
+A Vergi subyekti ++
+B Vergi daşıyıcısı
+C Vergi obyekti
+D Vergi bazası
+E Vergi mənbəyi
+
+38.Vergini öz gəlirlərindən ödəyən hüquqi və fiziki şəxs kimdir?
+A Vergi tutma miqdarı
+B Vergi obyekti
+C Vergi ödəyicisi
+D Vergi gəliri və əmlakı
+E Vergi daşıyıcısı ++
+
+39.Vergitutma bazasının ölçü vahidini hesablayan vergi həcmi hansıdır?
+A Vergi dərəcəsi ++
+B Vergi mənbəyi
+C Vergi subyekti
+D Vergi daşıyıcısı
+E Vergi obyekti
+
+40.Əmtəələrin qiymətindən tutulan dolayı vergilər hansıdır?
+A Reqressiv ++
+B Proporsional
+C Proqressiv
+D Sadə proqressiv
+E Mürəkkəb proqressiv
+`;
+
+function shuffle(arr){
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function parseQuestions(text){
+  const blocks = text.trim().split(/\n(?=\d+\.)/);
+  return blocks.map(block => {
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+    const questionText = lines[0];
+
+    const answers = lines.slice(1).map(ans => {
+      const correct = ans.includes("++");
+      const cleaned = ans.replace("++","").trim();
+
+      const letter = cleaned.charAt(0);      // A
+      const answerText = cleaned.slice(1).trim();
+
+      return { letter, text: answerText, correct };
+    });
+
+    return { questionText, answers };
+  });
+}
+
+function renderQuiz(){
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+
+  const questions = shuffle(parseQuestions(questionsRaw)); // suallar qarışsın
+
+  questions.forEach((q, index) => {
+    const div = document.createElement("div");
+    div.className = "question";
+    div.innerHTML = `<p>${q.questionText}</p>`;
+
+    const shuffledAnswers = shuffle(q.answers); // cavablar qarışsın
+    shuffledAnswers.forEach(a => {
+      div.innerHTML += `
+        <label>
+          <input type="radio" name="q${index}" value="${a.correct}">
+          <b>${a.letter}</b> ${a.text}
+        </label>`;
+    });
+
+    quiz.appendChild(div);
+  });
+}
+
+function checkAnswers(){
+  let score = 0;
+  const questions = document.querySelectorAll(".question");
+
+  questions.forEach(q => {
+    const radios = q.querySelectorAll('input[type="radio"]');
+
+    radios.forEach(radio => {
+      const label = radio.parentElement;
+
+      if(radio.checked){
+        if(radio.value === "true"){
+          score++;
+          label.classList.add("correct");
+        } else {
+          label.classList.add("wrong");
+        }
+      }
+
+      if(radio.value === "true"){
+        label.classList.add("correct");
+      }
+
+      radio.disabled = true;
+    });
+  });
+
+  document.getElementById("result").innerHTML = `Düzgün cavab sayı: ${score} / 40`;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  try {
+    renderQuiz();
+  } catch (e) {
+    document.getElementById("result").innerText = "Xəta: " + e.message;
+  }
+});
+</script>
+</body>
+</html>
